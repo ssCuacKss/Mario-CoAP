@@ -1,0 +1,7 @@
+{
+ "_ayuda": "velocidad en píxeles por fotograma (20 fps). pisable: se puede eliminar saltando encima. vuela: se mueve en el aire con un vaivén y sigue un poco a Mario. caparazon: al pisarlo deja un caparazón que sale disparado y elimina a otros enemigos.",
+ "goomba":  {"nombre": "Goomba",   "sprites": ["goomba_1", "goomba_2"],   "aplastado": "goomba_aplastado",  "velocidad": 1, "pisable": true,  "vuela": false},
+ "tortuga": {"nombre": "Tortuga",  "sprites": ["tortuga_1", "tortuga_2"], "aplastado": "tortuga_caparazon", "velocidad": 2, "pisable": true,  "vuela": false, "caparazon": true},
+ "pincho":  {"nombre": "Pincho (no se puede pisar)", "sprites": ["pincho_1", "pincho_2"], "aplastado": "pincho_1", "velocidad": 1, "pisable": false, "vuela": false},
+ "volador": {"nombre": "Volador",  "sprites": ["volador_1", "volador_2"], "aplastado": "volador_caido",     "velocidad": 1, "pisable": true,  "vuela": true}
+}

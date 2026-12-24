@@ -1,0 +1,13 @@
+{
+ "nivel": "2",
+ "enemigos": [
+  "goomba",
+  "volador"
+ ],
+ "max_enemigos": 2,
+ "musica": "torre",
+ "volumen": 40,
+ "efectos": true,
+ "auto_avance": true,
+ "reinicios": 0
+}

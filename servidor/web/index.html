@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mario IoT · Control</title>
+<style>
+  :root {
+    --bg: #f4f5f8; --card: #ffffff; --text: #1d2130; --muted: #6a7085; --line: #dfe2ea;
+    --accent: #e4002b; --accent-soft: #ffe3e8; --ok: #1a9b50; --warn: #c27c00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14161d; --card: #1d2029; --text: #eceef4; --muted: #9298ab; --line: #2d313d;
+            --accent: #ff4d6a; --accent-soft: #3a1d25; --ok: #3fcf7e; --warn: #f0b03c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 20px 16px 8px; max-width: 980px; margin: 0 auto; display: flex;
+           align-items: center; gap: 12px; flex-wrap: wrap; }
+  header h1 { font-size: 22px; margin: 0; flex: 1; }
+  main { max-width: 980px; margin: 0 auto; padding: 8px 16px 40px; display: grid; gap: 16px;
+         grid-template-columns: 1fr 300px; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; }
+  .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .opt { border: 2px solid var(--line); border-radius: 10px; padding: 10px; cursor: pointer;
+         display: flex; gap: 10px; align-items: center; user-select: none; background: transparent; color: inherit;
+         font: inherit; text-align: left; }
+  .opt:hover { border-color: var(--muted); }
+  .opt.on { border-color: var(--accent); background: var(--accent-soft); }
+  .opt small { display: block; color: var(--muted); }
+  canvas.spr { image-rendering: pixelated; width: 40px; height: 40px; flex: none; }
+  .row { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .row label { min-width: 150px; }
+  input[type=range] { flex: 1; min-width: 140px; accent-color: var(--accent); }
+  select, button.btn { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line);
+                       background: var(--card); color: var(--text); }
+  button.btn { cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px;
+          font-size: 13px; background: var(--bg); border: 1px solid var(--line); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; }
+  dt { color: var(--muted); } dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .stack { display: grid; gap: 16px; align-content: start; }
+  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--text);
+           color: var(--bg); padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s;
+           pointer-events: none; max-width: calc(100% - 32px); }
+  #toast.show { opacity: .95; }
+  .hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .sec-estado { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 10px; }
+  .sec-estado.on { color: var(--ok); } .sec-estado.off { color: var(--accent); }
+  .eventos { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; font-size: 13px; }
+  .eventos li { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 6px 8px; border-radius: 6px;
+                overflow-wrap: anywhere; }
+  .eventos li small { display: block; color: var(--muted); }
+  #login { position: fixed; inset: 0; background: rgba(10, 12, 18, .6); display: none; align-items: center;
+           justify-content: center; padding: 16px; z-index: 10; }
+  #login.show { display: flex; }
+  #login form { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px;
+                width: 100%; max-width: 320px; display: grid; gap: 10px; }
+  #login input { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line);
+                 background: var(--bg); color: var(--text); }
+  #login-error { color: var(--accent); font-size: 13px; min-height: 1em; margin: 0; }
+  header h1 { display: flex; align-items: center; gap: 10px; }
+  #logo { width: 32px; height: 32px; image-rendering: pixelated; }
+  #mapa { width: 100%; height: auto; display: block; border-radius: 8px; image-rendering: pixelated;
+          background: #5c94fc; }
+  .mapa-pie { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 13px;
+              margin-top: 6px; flex-wrap: wrap; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+  .tile { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg); min-width: 0; }
+  .tile small { color: var(--muted); display: block; font-size: 12px; }
+  .tile b { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .tile svg { display: block; width: 100%; height: 34px; margin-top: 4px; }
+  .trafico { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; table-layout: fixed; }
+  .trafico td { padding: 4px 6px; border-top: 1px solid var(--line); white-space: nowrap; overflow: hidden;
+                text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .trafico td.ruta { width: 42%; }
+  .cod { font-weight: 600; } .cod.ok { color: var(--ok); } .cod.mal { color: var(--accent); } .cod.aviso { color: var(--warn); }
+  .metodo { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  @media (max-width: 520px) { .trafico .opc { display: none; } .trafico td.ruta { width: auto; } }
+  @keyframes entra { from { background: var(--accent-soft); } to { background: transparent; } }
+  .trafico tr.nuevo td { animation: entra 1.2s ease-out; }
+</style>
+</head>
+<body>
+<header>
+  <h1><canvas id="logo" width="16" height="16"></canvas>Mario IoT · Control</h1>
+  <span class="pill"><span class="dot" id="dot"></span><span id="conn">Esperando al ESP32…</span></span>
+</header>
+
+<main>
+  <div class="stack">
+    <section>
+      <h2>En directo</h2>
+      <canvas id="mapa" width="640" height="72"></canvas>
+      <div class="mapa-pie"><span id="mapa-nombre">—</span><span id="mapa-pos">—</span></div>
+      <div class="tiles">
+        <div class="tile"><small>Puntos</small><b id="t-punt">—</b><svg id="g-punt" viewBox="0 0 100 34" preserveAspectRatio="none"></svg></div>
+        <div class="tile"><small>Mensajes CoAP / s</small><b id="t-msg">—</b><svg id="g-msg" viewBox="0 0 100 34" preserveAspectRatio="none"></svg></div>
+        <div class="tile"><small>Tráfico total</small><b id="t-total">—</b><small id="t-bytes">—</small></div>
+      </div>
+      <table class="trafico"><tbody id="trafico"></tbody></table>
+    </section>
+
+    <section>
+      <h2>Nivel</h2>
+      <div class="grid" id="niveles"></div>
+      <p class="hint">Al cambiar de nivel se proponen sus enemigos (y su música, si hay música puesta); puedes cambiarlos después.</p>
+    </section>
+
+    <section>
+      <h2>Enemigos</h2>
+      <div class="grid" id="enemigos"></div>
+      <div class="row">
+        <label for="max">Máximo a la vez: <b id="maxv"></b></label>
+        <input type="range" id="max" min="0" max="4" step="1">
+      </div>
+    </section>
+
+    <section>
+      <h2>Música y sonido</h2>
+      <div class="row" style="margin-top:0">
+        <select id="musica"></select>
+        <button class="btn" id="escuchar" type="button">▶ Escuchar aquí</button>
+      </div>
+      <div class="row">
+        <label for="vol">Volumen buzzer: <b id="volv"></b>%</label>
+        <input type="range" id="vol" min="0" max="100" step="5">
+      </div>
+      <div class="row">
+        <label style="min-width:0"><input type="checkbox" id="sfx"> Efectos de sonido (salto, monedas, golpes…)</label>
+      </div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section>
+      <h2>ESP32</h2>
+      <dl>
+        <dt>IP</dt><dd id="e-ip">—</dd>
+        <dt>Nivel</dt><dd id="e-nivel">—</dd>
+        <dt>Vidas</dt><dd id="e-vidas">—</dd>
+        <dt>Puntos</dt><dd id="e-punt">—</dd>
+        <dt>Monedas</dt><dd id="e-mon">—</dd>
+        <dt>Pantalla BLE</dt><dd id="e-ble">—</dd>
+        <dt>Config aplicada</dt><dd id="e-ver">—</dd>
+      </dl>
+    </section>
+    <section>
+      <h2>Seguridad</h2>
+      <div class="sec-estado" id="sec-estado">—</div>
+      <dl>
+        <dt>Ataques bloqueados (servidor)</dt><dd id="sec-srv">—</dd>
+        <dt>Órdenes falsas (ESP32)</dt><dd id="sec-esp">—</dd>
+      </dl>
+      <ul class="eventos" id="sec-eventos"></ul>
+      <p class="hint">Los mensajes CoAP van firmados con HMAC-SHA256 y un contador, así que no se pueden falsificar ni repetir.</p>
+    </section>
+    <section>
+      <h2>Partida</h2>
+      <button class="btn primary" id="reiniciar" type="button">Reiniciar partida</button>
+      <div class="row">
+        <label style="min-width:0"><input type="checkbox" id="auto"> Pasar al siguiente nivel al llegar a la meta</label>
+      </div>
+      <p class="hint">Los cambios se envían al momento por CoAP. Si editas los JSON de <code>datos/</code> con el servidor en marcha, también se recargan solos.</p>
+    </section>
+  </div>
+</main>
+<div id="toast"></div>
+<div id="login">
+  <form id="login-form">
+    <h2 style="margin:0">Contraseña</h2>
+    <input type="password" id="login-clave" autocomplete="current-password" placeholder="clave_web de seguridad.json">
+    <p id="login-error"></p>
+    <button class="btn primary" type="submit">Entrar</button>
+  </form>
+</div>
+
+<script>
+let cat = null, cfg = null, version = 0;
+const $ = id => document.getElementById(id);
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function drawSprite(canvas, name) {
+  const s = cat.sprites[name]; if (!s) return;
+  canvas.width = 16; canvas.height = 16;
+  const ctx = canvas.getContext('2d');
+  s.pixeles.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c !== '0') { ctx.fillStyle = '#' + s.paleta[+c - 1]; ctx.fillRect(x, y, 1, 1); }
+  }));
+}
+
+// --- API con contraseña (cabecera X-Clave) ---
+let clave = '';
+try { clave = sessionStorage.getItem('clave') || ''; } catch (e) {}
+let esperandoLogin = null;
+
+function pedirClave(msg) {
+  if (!esperandoLogin) {
+    esperandoLogin = new Promise(ok => {
+      $('login').classList.add('show'); $('login-clave').value = ''; $('login-clave').focus();
+      $('login-form').onsubmit = ev => {
+        ev.preventDefault();
+        clave = $('login-clave').value;
+        try { sessionStorage.setItem('clave', clave); } catch (e) {}
+        $('login').classList.remove('show'); esperandoLogin = null; ok();
+      };
+    });
+  }
+  $('login-error').textContent = msg || '';
+  return esperandoLogin;
+}
+
+async function api(path, body) {
+  for (;;) {
+    const headers = { 'X-Clave': clave };
+    if (body) headers['Content-Type'] = 'application/json';
+    const r = await fetch(path, body ? { method: 'POST', headers, body: JSON.stringify(body) } : { headers });
+    const j = await r.json();
+    if (r.status === 401 || r.status === 429) { await pedirClave(clave ? j.error : ''); continue; }
+    return j;
+  }
+}
+
+async function enviar(cambios) {
+  try {
+    const r = await api('/api/config', cambios);
+    cfg = r.config; version = r.version; pintar();
+    if (r.cambiado) toast('Enviado al ESP32 (v' + r.version + ')');
+  } catch (e) { toast('No se pudo hablar con el servidor'); }
+}
+
+function pintar() {
+  // Niveles
+  const nv = $('niveles'); nv.innerHTML = '';
+  for (const [id, n] of Object.entries(cat.niveles)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt' + (cfg.nivel === id ? ' on' : '');
+    b.innerHTML = `<div><b>${n.nombre}</b><small>${n.modo === 'v' ? 'Subir por plataformas' : 'Scroll lateral'}</small></div>`;
+    // La música del nivel solo se propone si ya hay música puesta (por defecto, sin música)
+    b.onclick = () => enviar({ nivel: id, enemigos: n.enemigos, max_enemigos: n.max_enemigos,
+                               ...(cfg.musica !== 'ninguna' && n.musica ? { musica: n.musica } : {}) });
+    nv.appendChild(b);
+  }
+  // Enemigos
+  const en = $('enemigos'); en.innerHTML = '';
+  for (const [id, e] of Object.entries(cat.enemigos)) {
+    const on = cfg.enemigos.includes(id);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt' + (on ? ' on' : '');
+    const c = document.createElement('canvas'); c.className = 'spr'; drawSprite(c, e.sprite);
+    b.appendChild(c);
+    b.insertAdjacentHTML('beforeend', `<div><b>${e.nombre}</b><small>${on ? 'Aparece' : 'No aparece'}</small></div>`);
+    b.onclick = () => enviar({ enemigos: on ? cfg.enemigos.filter(x => x !== id) : [...cfg.enemigos, id] });
+    en.appendChild(b);
+  }
+  $('max').value = cfg.max_enemigos; $('maxv').textContent = cfg.max_enemigos;
+  // Música
+  const sel = $('musica');
+  if (!sel.options.length) {
+    for (const [id, m] of Object.entries(cat.musicas)) sel.add(new Option(m.nombre, id));
+  }
+  sel.value = cfg.musica;
+  $('vol').value = cfg.volumen; $('volv').textContent = cfg.volumen;
+  $('auto').checked = !!cfg.auto_avance;
+  $('sfx').checked = cfg.efectos !== false;
+}
+
+// --- Vista previa de la música en el navegador (onda cuadrada, como el buzzer) ---
+let audio = null, parar = null;
+const NOTA = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function freq(n) {
+  n = n.toUpperCase(); if (n === 'R' || n === 'SILENCE') return 0;
+  let s = NOTA[n[0]], r = n.slice(1);
+  if (r[0] === 'S' || r[0] === '#') { s++; r = r.slice(1); }
+  return 440 * Math.pow(2, (12 * (+r + 1) + s - 69) / 12);
+}
+function escuchar() {
+  if (parar) { parar(); return; }
+  const m = cat.musicas[$('musica').value];
+  const notas = (m.intro + ' ' + m.bucle).trim().split(/\s+/).filter(Boolean);
+  if (!notas.length) { toast('Esta pista es silencio'); return; }
+  audio = audio || new AudioContext();
+  const g = audio.createGain(); g.gain.value = 0.05 * ($('vol').value / 50); g.connect(audio.destination);
+  let t = audio.currentTime + 0.05; const osc = [];
+  for (const tok of notas) {
+    const [n, d] = tok.split(':'); const dur = (+d || 1) * m.unidad_ms / 1000; const f = freq(n);
+    if (f) { const o = audio.createOscillator(); o.type = 'square'; o.frequency.value = f; o.connect(g);
+             o.start(t); o.stop(t + Math.max(dur * 0.88, dur - 0.04)); osc.push(o); }
+    t += dur;
+  }
+  $('escuchar').textContent = '■ Parar';
+  const fin = setTimeout(() => parar && parar(), (t - audio.currentTime) * 1000);
+  parar = () => { osc.forEach(o => { try { o.stop(); } catch (e) {} }); clearTimeout(fin); g.disconnect();
+                  parar = null; $('escuchar').textContent = '▶ Escuchar aquí'; };
+}
+
+// --- En directo: mapa del nivel, gráficas y tráfico CoAP ---
+const historialPuntos = [];
+let ultimoTrafico = '';
+
+function hex(c, def) { return '#' + (c || def); }
+
+function dibujarMapa(d) {
+  const cv = $('mapa'), ctx = cv.getContext('2d');
+  const id = d.nivel || cfg.nivel, n = cat.niveles[id];
+  if (!n) return;
+  const esc = n.escenario || {};
+  $('mapa-nombre').textContent = n.nombre;
+  ctx.imageSmoothingEnabled = false;
+  if (n.modo === 'h') {
+    const W = cv.width, H = cv.height, k = W / n.ancho, y = v => v * H / 144;
+    ctx.fillStyle = hex(esc.cielo, '5c94fc'); ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = hex(esc.suelo, 'c84c0c'); ctx.fillRect(0, y(120), W, H - y(120));
+    ctx.fillStyle = hex(esc.cielo, '5c94fc');
+    for (const [gx, gw] of n.huecos || []) ctx.fillRect(gx * k, y(120), gw * k, H);
+    ctx.fillStyle = hex(esc.plataforma, 'c84c0c');
+    for (const [px, py, pw] of n.plataformas || []) ctx.fillRect(px * k, y(py), pw * k, Math.max(2, y(8)));
+    ctx.fillStyle = '#fcbc00';
+    for (const [mx, my] of n.monedas || []) ctx.fillRect(mx * k - 1, y(my) - 1, 3, 3);
+    ctx.fillStyle = '#e6e6e6'; ctx.fillRect(n.meta * k, y(120) - y(40), 2, y(40));
+    ctx.fillStyle = '#e4002b'; ctx.fillRect(n.meta * k + 2, y(80), 8, 5);
+    if (d.x !== undefined && d.nivel === id) {
+      const mx = +d.x, cam = Math.max(0, Math.min(mx - 64, n.ancho - 160));
+      ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1;
+      ctx.strokeRect(cam * k + .5, .5, 160 * k, H - 1);           // lo que se ve en la pantalla
+      dibujarMario(ctx, mx * k - 6, y(104) - 6, 12);
+      $('mapa-pos').textContent = Math.round(100 * mx / n.meta) + ' % del nivel';
+    } else $('mapa-pos').textContent = '—';
+  } else {
+    const W = cv.width, H = cv.height, meta = n.meta_altura || 150, alt = +(d.alt || 0);
+    const g = ctx.createLinearGradient(0, 0, W, 0);
+    g.addColorStop(0, hex(esc.cielo, '203060')); g.addColorStop(1, '#0b1020');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = hex(esc.plataforma, '00a800');
+    for (let i = 0; i < 26; i++) ctx.fillRect(i * W / 26 + 4, H / 2 + ((i * 37) % 3 - 1) * 14 + 6, W / 26 - 10, 4);
+    ctx.fillStyle = '#f8b800'; ctx.fillRect(W - 14, 6, 10, H - 12);
+    const px = Math.min(1, alt / meta) * (W - 30);
+    if (d.alt !== undefined && d.nivel === id) dibujarMario(ctx, px, H / 2 - 12, 18);
+    $('mapa-pos').textContent = d.nivel === id ? (alt + ' m de ' + meta + ' m') : '—';
+  }
+}
+
+function dibujarMario(ctx, x, y, size) {
+  const s = cat.sprites.mario_quieto; if (!s) return;
+  const k = size / 16;
+  s.pixeles.forEach((row, py) => [...row].forEach((c, pxl) => {
+    if (c !== '0') { ctx.fillStyle = '#' + s.paleta[+c - 1]; ctx.fillRect(x + pxl * k, y + py * k, Math.ceil(k), Math.ceil(k)); }
+  }));
+}
+
+function grafica(svg, valores, barras) {
+  const max = Math.max(1, ...valores), n = valores.length;
+  if (barras) {
+    svg.innerHTML = valores.map((v, i) =>
+      `<rect x="${i * 100 / n + .5}" y="${34 - v / max * 32}" width="${100 / n - 1}" height="${v / max * 32}" fill="var(--accent)" opacity=".75"/>`).join('');
+  } else {
+    const pts = valores.map((v, i) => `${(i / Math.max(1, n - 1) * 100).toFixed(1)},${(33 - v / max * 31).toFixed(1)}`).join(' ');
+    svg.innerHTML = `<polyline points="${pts}" fill="none" stroke="var(--ok)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  }
+}
+
+function pintarDirecto(r) {
+  const d = r.esp32.datos || {}, t = r.trafico || { ultimos: [], por_segundo: [] };
+  dibujarMapa(d);
+  if (d.punt !== undefined) { historialPuntos.push(+d.punt); if (historialPuntos.length > 60) historialPuntos.shift(); }
+  $('t-punt').textContent = d.punt ?? '—';
+  grafica($('g-punt'), historialPuntos.length ? historialPuntos : [0]);
+  const ps = t.por_segundo;
+  $('t-msg').textContent = ps.length ? ps[ps.length - 2] : '—';
+  grafica($('g-msg'), ps, true);
+  $('t-total').textContent = t.total ?? '—';
+  $('t-bytes').textContent = t.bytes !== undefined ? (t.bytes / 1024).toFixed(1) + ' KB' : '—';
+  const firma = JSON.stringify(t.ultimos[0] || null) + t.total;
+  if (firma === ultimoTrafico) return;
+  const previo = +((ultimoTrafico.match(/(\d+)$/) || [0, 0])[1]);
+  ultimoTrafico = firma;
+  const nuevos = Math.max(0, t.total - previo);
+  const tb = $('trafico'); tb.innerHTML = '';
+  t.ultimos.slice(0, 8).forEach((m, i) => {
+    const tr = document.createElement('tr');
+    if (previo && i < nuevos) tr.className = 'nuevo';
+    const cls = m.codigo.startsWith('2') ? 'ok' : (m.codigo.startsWith('4') || m.codigo.startsWith('5') ? 'mal' : 'aviso');
+    const quien = m.sentido === 'in' ? m.ip + ' → servidor' : 'servidor → ' + m.ip;
+    tr.innerHTML = `<td class="opc" style="width:64px">${m.hora}</td><td class="metodo" style="width:44px">${m.metodo}</td>
+      <td class="ruta"></td><td class="cod ${cls}" style="width:84px"></td>
+      <td class="opc" style="width:56px">${m.bytes} B</td><td style="width:22px" title="${m.firmado ? 'Firmado (HMAC)' : 'Sin firma'}">${m.firmado ? '🔒' : '⚠️'}</td>`;
+    tr.querySelector('.ruta').textContent = '/' + m.ruta;
+    tr.querySelector('.ruta').title = quien;
+    tr.querySelector('.cod').textContent = m.codigo;
+    tb.appendChild(tr);
+  });
+}
+
+// --- Estado del ESP32 ---
+const NOMBRE_NIVEL = id => (cat && cat.niveles[id]) ? cat.niveles[id].nombre : (id || '—');
+async function refrescar() {
+  try {
+    const r = await api('/api/estado');
+    const e = r.esp32, d = e.datos || {};
+    $('dot').className = 'dot ' + (e.conectado ? 'ok' : (e.ip ? 'warn' : ''));
+    $('conn').textContent = e.conectado ? 'ESP32 conectado' : (e.ip ? 'ESP32 sin responder' : 'Esperando al ESP32…');
+    $('e-ip').textContent = e.ip || '—';
+    $('e-nivel').textContent = d.nivel ? NOMBRE_NIVEL(d.nivel) : '—';
+    $('e-vidas').textContent = d.vidas ?? '—';
+    $('e-punt').textContent = d.punt ?? '—';
+    $('e-mon').textContent = d.mon ?? '—';
+    const s = r.seguridad || {};
+    $('sec-estado').className = 'sec-estado ' + (s.activa ? 'on' : 'off');
+    $('sec-estado').textContent = s.activa ? '🔒 Activa' : '⚠️ Desactivada (--sin-seguridad)';
+    $('sec-srv').textContent = s.rechazos ?? '—';
+    $('sec-esp').textContent = d.sec ?? '—';
+    const ul = $('sec-eventos'); ul.innerHTML = '';
+    for (const ev of (s.eventos || []).slice(0, 6)) {
+      const li = document.createElement('li');
+      li.textContent = ev.motivo;
+      const sm = document.createElement('small'); sm.textContent = ev.hora + ' · ' + ev.origen;
+      li.appendChild(sm); ul.appendChild(li);
+    }
+    $('e-ble').textContent = d.ble === '1' ? 'Conectada' : (d.ble === '0' ? 'Sin conectar' : '—');
+    const aplicada = d.ver || null;
+    $('e-ver').textContent = aplicada ? ('v' + aplicada + (+aplicada === r.version ? ' ✓' : ' (cargando v' + r.version + '…)')) : '—';
+    if (cfg && JSON.stringify(cfg) !== JSON.stringify(r.config)) { cfg = r.config; version = r.version; pintar(); }
+    pintarDirecto(r);
+  } catch (e) {
+    $('dot').className = 'dot'; $('conn').textContent = 'Servidor apagado';
+  }
+}
+
+async function init() {
+  cat = await api('/api/catalogo');
+  const r = await api('/api/estado'); cfg = r.config; version = r.version;
+  pintar();
+  dibujarMario($('logo').getContext('2d'), 0, 0, 16);
+  $('max').oninput = () => { $('maxv').textContent = $('max').value; };
+  $('max').onchange = () => enviar({ max_enemigos: +$('max').value });
+  $('vol').oninput = () => { $('volv').textContent = $('vol').value; };
+  $('vol').onchange = () => enviar({ volumen: +$('vol').value });
+  $('musica').onchange = () => { if (parar) parar(); enviar({ musica: $('musica').value }); };
+  $('auto').onchange = () => enviar({ auto_avance: $('auto').checked });
+  $('sfx').onchange = () => enviar({ efectos: $('sfx').checked });
+  $('escuchar').onclick = escuchar;
+  $('reiniciar').onclick = async () => { const r = await api('/api/reiniciar', {}); cfg = r.config; toast('Reinicio enviado'); };
+  refrescar(); setInterval(refrescar, 500);
+}
+init();
+</script>
+</body>
+</html>

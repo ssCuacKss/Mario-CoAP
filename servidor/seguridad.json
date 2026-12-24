@@ -1,0 +1,5 @@
+{
+  "clave_coap": "mario-iot-2026",
+  "clave_web": "admin",
+  "_ayuda": "clave_coap tiene que ser igual que CLAVE en el main.py del ESP32. clave_web es la contraseña de la página de control. Cámbialas las dos."
+}

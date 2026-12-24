@@ -1,0 +1,353 @@
+{
+  "_ayuda": "modo h = scroll lateral; modo v = plataformas hacia arriba. Plataformas: [x, y_superior, ancho]. El suelo está en y=120. huecos: [x, ancho] (agujeros en el suelo, mejor de 32 px o menos). monedas: [x, y] (centro). Nivel vertical: velocidad (1/8 px por fotograma), separacion y ancho_plataforma [min, max], prob_enemigo, prob_movil, prob_rompe (plataformas que se rompen al pisarlas), prob_muelle (muelle de un uso que lanza muy alto) y prob_moneda en %, meta_altura en metros (8 px = 1 m, 0 = sin meta), acelera_cada: cada cuántos metros sube la velocidad. Colores en hex sin #.",
+  "1": {
+    "nombre": "1 - Pradera",
+    "modo": "h",
+    "ancho": 1280,
+    "meta": 1216,
+    "musica": "aventura",
+    "enemigos": [
+      "goomba",
+      "tortuga"
+    ],
+    "max_enemigos": 2,
+    "plataformas": [
+      [
+        176,
+        88,
+        48
+      ],
+      [
+        272,
+        64,
+        48
+      ],
+      [
+        368,
+        88,
+        32
+      ],
+      [
+        480,
+        88,
+        64
+      ],
+      [
+        576,
+        60,
+        32
+      ],
+      [
+        672,
+        88,
+        48
+      ],
+      [
+        784,
+        72,
+        48
+      ],
+      [
+        880,
+        88,
+        32
+      ],
+      [
+        960,
+        64,
+        48
+      ],
+      [
+        1072,
+        88,
+        64
+      ]
+    ],
+    "escenario": {
+      "cielo": "5c94fc",
+      "nubes": "ffffff",
+      "colinas": "00a800",
+      "contorno": "005800",
+      "arbustos": "b8f818",
+      "suelo": "c84c0c",
+      "brillo": "fcbcb0",
+      "plataforma": "c84c0c"
+    },
+    "huecos": [
+      [
+        328,
+        24
+      ],
+      [
+        624,
+        28
+      ],
+      [
+        912,
+        28
+      ]
+    ],
+    "monedas": [
+      [
+        200,
+        78
+      ],
+      [
+        296,
+        54
+      ],
+      [
+        384,
+        78
+      ],
+      [
+        512,
+        78
+      ],
+      [
+        592,
+        50
+      ],
+      [
+        696,
+        78
+      ],
+      [
+        808,
+        62
+      ],
+      [
+        896,
+        78
+      ],
+      [
+        984,
+        54
+      ],
+      [
+        1104,
+        78
+      ],
+      [
+        326,
+        98
+      ],
+      [
+        340,
+        88
+      ],
+      [
+        354,
+        98
+      ],
+      [
+        624,
+        98
+      ],
+      [
+        638,
+        88
+      ],
+      [
+        652,
+        98
+      ],
+      [
+        912,
+        98
+      ],
+      [
+        926,
+        88
+      ],
+      [
+        940,
+        98
+      ]
+    ]
+  },
+  "2": {
+    "nombre": "2 - Torre",
+    "modo": "v",
+    "velocidad": 3,
+    "separacion": [
+      22,
+      30
+    ],
+    "ancho_plataforma": [
+      28,
+      48
+    ],
+    "prob_enemigo": 30,
+    "musica": "torre",
+    "enemigos": [
+      "goomba",
+      "volador"
+    ],
+    "max_enemigos": 2,
+    "escenario": {
+      "cielo": "203060",
+      "nubes": "e0e8ff",
+      "colinas": "304890",
+      "contorno": "182850",
+      "arbustos": "80d010",
+      "suelo": "8c5a2b",
+      "brillo": "d8a060",
+      "plataforma": "00a800"
+    },
+    "prob_movil": 20,
+    "prob_moneda": 40,
+    "meta_altura": 150,
+    "acelera_cada": 40,
+    "prob_rompe": 18,
+    "prob_muelle": 8
+  },
+  "3": {
+    "nombre": "3 - Cueva",
+    "modo": "h",
+    "ancho": 1024,
+    "meta": 960,
+    "musica": "cueva",
+    "enemigos": [
+      "pincho",
+      "goomba"
+    ],
+    "max_enemigos": 3,
+    "plataformas": [
+      [
+        144,
+        88,
+        48
+      ],
+      [
+        256,
+        72,
+        32
+      ],
+      [
+        352,
+        88,
+        64
+      ],
+      [
+        464,
+        64,
+        48
+      ],
+      [
+        576,
+        88,
+        32
+      ],
+      [
+        656,
+        72,
+        48
+      ],
+      [
+        768,
+        88,
+        64
+      ],
+      [
+        880,
+        60,
+        32
+      ]
+    ],
+    "escenario": {
+      "cielo": "000000",
+      "nubes": "202040",
+      "colinas": "103050",
+      "contorno": "081828",
+      "arbustos": "1868a8",
+      "suelo": "2058a8",
+      "brillo": "88c0f8",
+      "plataforma": "2058a8"
+    },
+    "huecos": [
+      [
+        208,
+        28
+      ],
+      [
+        528,
+        28
+      ],
+      [
+        720,
+        32
+      ]
+    ],
+    "monedas": [
+      [
+        168,
+        78
+      ],
+      [
+        272,
+        62
+      ],
+      [
+        384,
+        78
+      ],
+      [
+        488,
+        54
+      ],
+      [
+        592,
+        78
+      ],
+      [
+        680,
+        62
+      ],
+      [
+        800,
+        78
+      ],
+      [
+        896,
+        50
+      ],
+      [
+        208,
+        98
+      ],
+      [
+        222,
+        88
+      ],
+      [
+        236,
+        98
+      ],
+      [
+        528,
+        98
+      ],
+      [
+        542,
+        88
+      ],
+      [
+        556,
+        98
+      ],
+      [
+        722,
+        98
+      ],
+      [
+        736,
+        88
+      ],
+      [
+        750,
+        98
+      ]
+    ]
+  }
+}
