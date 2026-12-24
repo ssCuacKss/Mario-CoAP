@@ -10,17 +10,9 @@
 * **esp32/**: el juego en MicroPython. Se conecta al WiFi, descarga por CoAP lo que elijas en la web y lo aplica en caliente, sin reiniciar. Después manda al PC por BLE los sprites, el escenario y las posiciones.
 * **cliente/juego.py**: la pantalla pygame. Recibe todo por BLE y lo dibuja.
 
-## 1. Cambio de cableado (importante)
+## 1. Cambio de cableado
 
-Con el WiFi encendido, el ESP32 **no puede leer los pines ADC2**, y el joystick estaba en GPIO 15 y 2, que son ADC2. Hay que moverlo a pines ADC1:
-
-| Joystick | Antes  | Ahora       |
-|----------|--------|-------------|
-| VRx      | GPIO15 | **GPIO34**  |
-| VRy      | GPIO2  | **GPIO35**  |
-| SW       | GPIO4  | GPIO4 (igual) |
-
-Los buzzers siguen en GPIO13 (música) y GPIO33 (efectos). Los pines se pueden cambiar en `esp32/config.py`.
+Los pines se pueden cambiar en `esp32/config.py`.
 
 ## 2. Servidor (PC)
 
@@ -74,8 +66,6 @@ Si editas un JSON de `servidor/datos/` con el servidor en marcha, se recarga sol
 
 * **Pantalla a 60 FPS suave.** El ESP32 manda 20 estados por segundo, pero por Bluetooth llegan a trompicones (a veces dos juntos, a veces ninguno en 80 ms), y antes Mario avanzaba a saltos de 0, 2 o 4 píxeles. Ahora `juego.py` guarda los estados en un pequeño búfer, los dibuja con unos 2 estados de retraso (~100 ms) e interpola las posiciones de Mario, la cámara, los enemigos y las plataformas móviles. Si el búfer crece o se vacía, acelera o frena un poco para no acumular retraso. En una prueba con llegadas irregulares, todos los pasos pasan a ser de 0 o 1 píxel.
 * **El ESP32 va a 240 MHz** (MicroPython arranca a 160 MHz).
-* **El aviso al servidor ya no para el juego.** `POST /estado` se manda sin esperar y la respuesta se recoge en los fotogramas siguientes. Antes cada aviso congelaba el juego lo que tardara la WiFi (y hasta 0,3 s si el servidor no contestaba). Así puede avisar cada segundo en vez de cada 2.
-* **Cambiar de nivel ya no congela el juego.** La descarga de una configuración nueva (nivel, enemigos, sprites, música) va petición a petición sin bloquear, aprovechando el tiempo libre de cada fotograma, y los enemigos también se guardan en caché. Los sprites se mandan a la pantalla poco a poco (unos 1200 bytes por fotograma) y solo si han cambiado; si el nivel nuevo usa los mismos, solo se manda el escenario. En la simulación ningún fotograma pasa de 61 ms durante un cambio de nivel.
 * **Respuesta rápida.** El ESP32 desactiva el ahorro de energía del WiFi (con él solo escucha la radio cada 100-300 ms y todas las respuestas llegan tarde), avisa al servidor en cuanto cambian las vidas, los puntos o el nivel (y si no, cada 0,5 s), y un paquete perdido se reintenta enseguida en vez de dar el servidor por caído. La web se refresca cada 0,5 s. En la simulación, con un 10 % de paquetes perdidos, las vidas llegan al servidor en unos 0,05 s (antes 0,5-1 s) y un cambio de nivel se aplica en 0,15-0,4 s (antes 1-1,3 s).
 * **Plataformas quietas que temblaban en la torre.** La pantalla aplicaba la posición de una plataforma móvil a otra plataforma cuando la lista cambiaba (en la torre aparecen y desaparecen plataformas todo el rato). Ahora cada estado recuerda su lista de plataformas.
 * **Recolector de memoria en los ratos libres.** Si al fotograma le sobran más de 20 ms, se limpia la memoria entonces, en vez de que el recolector automático salte en mitad de un fotograma.
