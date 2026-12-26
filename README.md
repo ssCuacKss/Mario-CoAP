@@ -10,6 +10,8 @@
 * **esp32/**: el juego en MicroPython. Se conecta al WiFi, descarga por CoAP lo que elijas en la web y lo aplica en caliente, sin reiniciar. Después manda al PC por BLE los sprites, el escenario y las posiciones.
 * **cliente/juego.py**: la pantalla pygame. Recibe todo por BLE y lo dibuja.
 
+Clica [aquí](https://www.youtube.com/watch?v=0rmT5tzaxLY) ver una demostración del funcionamiento completo del juego.
+
 ## 1. Cambio de cableado
 
 Los pines se pueden cambiar en `esp32/config.py`.
